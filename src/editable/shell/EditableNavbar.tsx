@@ -33,9 +33,8 @@ export function EditableNavbar() {
         </button>
 
         <Link href="/" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center text-white">
-          <img src="/favicon.png" alt="" className="mb-1 h-6 w-6 object-contain" />
-          <span className="editable-display max-w-[48vw] truncate text-base leading-none sm:text-xl">{SITE_CONFIG.name}</span>
-          <span className="mt-1 hidden text-[7px] uppercase tracking-[0.42em] text-white/55 sm:block">Business journal</span>
+          <span className="editable-display max-w-[48vw] truncate text-lg leading-none sm:text-2xl">{SITE_CONFIG.name}</span>
+          <span className="mt-1.5 hidden text-[8px] uppercase tracking-[0.42em] text-white/55 sm:block">Business journal</span>
         </Link>
 
         <div className="flex min-w-[72px] items-center justify-end gap-1 text-white">

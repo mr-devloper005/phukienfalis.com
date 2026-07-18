@@ -15,10 +15,8 @@ export function EditableFooter() {
       <div className="mx-auto max-w-[var(--editable-container)] px-5 py-14 sm:px-8 sm:py-20 lg:px-10">
         <div className="grid gap-12 border-b border-white/10 pb-14 lg:grid-cols-[1.5fr_0.75fr_0.75fr]">
           <div>
-            <Link href="/" className="inline-flex items-center gap-4">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/15 bg-white/5"><img src="/favicon.png" alt="" className="h-9 w-9 object-contain" /></span>
-              <span><span className="block text-[9px] uppercase tracking-[0.34em] text-[var(--slot4-accent)]">The journal</span><span className="editable-display mt-2 block text-3xl leading-none sm:text-4xl">{SITE_CONFIG.name}</span></span>
-            </Link>
+            <p className="text-[10px] uppercase tracking-[0.34em] text-[var(--slot4-accent)]">The journal</p>
+            <Link href="/" className="editable-display mt-4 block max-w-xl text-4xl leading-[1.05] sm:text-5xl">{SITE_CONFIG.name}</Link>
             <p className="mt-5 max-w-lg text-sm leading-7 text-white/55">{globalContent.footer?.description || SITE_CONFIG.description}</p>
           </div>
           <div>

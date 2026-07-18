@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
-import { ArrowLeft, ArrowUpRight, Bookmark, Building2, Camera, CheckCircle2, Download, ExternalLink, FileText, Globe2, Mail, MapPin, Phone, Star, Tag, UserRound } from 'lucide-react'
+import { notFound, redirect } from 'next/navigation'
+import { ArrowLeft, ArrowUpRight, Building2, Camera, CheckCircle2, Download, ExternalLink, FileText, Globe2, Mail, MapPin, Phone, Star, Tag, UserRound } from 'lucide-react'
 import { buildPostMetadata, buildTaskMetadata } from '@/lib/seo'
 import { fetchArticleComments, fetchTaskPostBySlug, fetchTaskPosts } from '@/lib/task-data'
 import { getTaskConfig, SITE_CONFIG, type TaskKey } from '@/lib/site-config'
@@ -10,6 +10,15 @@ import { EditableArticleComments } from '@/editable/components/EditableArticleCo
 import { getTaskTheme, taskThemeStyle } from '@/editable/theme/task-themes'
 
 export const revalidate = 3
+
+async function findPostInAnotherTask(task: TaskKey, slug: string) {
+  const alternatives = SITE_CONFIG.tasks.filter((item) => item.enabled && item.key !== task)
+  for (const alternative of alternatives) {
+    const post = await fetchTaskPostBySlug(alternative.key, slug)
+    if (post) return { task: alternative, post }
+  }
+  return null
+}
 
 export async function generateEditableDetailMetadata(task: TaskKey, params: Promise<{ slug?: string; username?: string }>) {
   const resolved = await params
@@ -22,7 +31,11 @@ export async function EditableTaskDetailRoute({ task, params }: { task: TaskKey;
   const resolved = await params
   const slug = resolved.slug || resolved.username || ''
   const post = await fetchTaskPostBySlug(task, slug)
-  if (!post) notFound()
+  if (!post) {
+    const alternative = await findPostInAnotherTask(task, slug)
+    if (alternative) redirect(`${alternative.task.route}/${alternative.post.slug}`)
+    notFound()
+  }
   const related = (await fetchTaskPosts(task, 7)).filter((item) => item.slug !== post.slug).slice(0, 4)
   const comments = task === 'article' ? await fetchArticleComments(post.slug, 50) : []
   return <TaskDetailView task={task} post={post} related={related} comments={comments} />
@@ -131,24 +144,20 @@ export function TaskDetailView({ task, post, related, comments = [] }: { task: T
 
 // Yelp-style red star rating row. Uses real rating/review fields when present,
 // otherwise a stable derived value (wire to real data when available).
-const hashStr = (value: string) => {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
 const ratingOf = (post: SitePost) => {
   const real = Number(getContent(post).rating)
   if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  return Math.round((3.7 + (hashStr(post.slug || post.id || post.title || 'x') % 13) / 10) * 10) / 10
+  return null
 }
 const reviewsOf = (post: SitePost) => {
   const real = Number(getContent(post).reviewCount ?? getContent(post).reviews)
   if (real > 0) return Math.floor(real)
-  return 6 + (hashStr((post.slug || post.title || 'x') + 'r') % 480)
+  return null
 }
 
 function DetailMeta({ post, category, center = false }: { post: SitePost; category?: string; center?: boolean }) {
   const rating = ratingOf(post)
+  if (!rating) return category ? <p className={`mt-4 text-sm text-[var(--tk-muted)] ${center ? 'text-center' : ''}`}>{category}</p> : null
   const filled = Math.round(rating)
   return (
     <div className={`mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 ${center ? 'justify-center' : ''}`}>
@@ -158,7 +167,7 @@ function DetailMeta({ post, category, center = false }: { post: SitePost; catego
         ))}
       </span>
       <span className="text-sm font-semibold text-[var(--tk-text)]">{rating.toFixed(1)}</span>
-      <span className="text-sm text-[var(--tk-muted)]">{reviewsOf(post)} reviews</span>
+      {reviewsOf(post) ? <span className="text-sm text-[var(--tk-muted)]">{reviewsOf(post)} reviews</span> : null}
       {category ? (
         <>
           <span className="h-1 w-1 rounded-full bg-[var(--tk-muted)] opacity-50" />
@@ -322,20 +331,26 @@ function ImageDetail({ post, related }: { post: SitePost; related: SitePost[] })
 // ----- Bookmark: a single curated resource -----
 function BookmarkDetail({ post, related }: { post: SitePost; related: SitePost[] }) {
   const website = getField(post, ['website', 'url', 'link'])
+  const image = getImages(post)[0]
   return (
     <>
-      <article className="mx-auto max-w-3xl px-6 py-14 sm:py-20">
-        <BackLink task="sbm" />
-        <div className="mt-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--tk-accent-soft)] text-[var(--tk-accent)]"><Bookmark className="h-7 w-7" /></div>
-        <div className="mt-6"><Kicker task="sbm">Saved resource</Kicker></div>
-        <h1 className="editable-display mt-4 text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">{post.title}</h1>
-        {leadText(post) ? <p className="mt-6 text-lg leading-8 text-[var(--tk-muted)]">{leadText(post)}</p> : null}
-        {website ? (
-          <Link href={website} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--tk-accent)] px-5 py-3 text-sm font-semibold text-[var(--tk-on-accent)] transition hover:opacity-90">
-            Open resource <ExternalLink className="h-4 w-4" />
-          </Link>
-        ) : null}
-        <BodyContent post={post} />
+      <article>
+        <div className="relative isolate min-h-[55svh] overflow-hidden bg-[#222831] text-white">
+          {image ? <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-65" /> : null}
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(34,40,49,.25),rgba(34,40,49,.9))]" />
+          <div className="relative mx-auto flex min-h-[55svh] max-w-5xl flex-col justify-end px-6 py-12 sm:py-16">
+            <div className="[&_a]:text-white/70"><BackLink task="sbm" /></div>
+            <div className="mt-auto pt-20"><Kicker task="sbm">Saved resource</Kicker></div>
+            <h1 className="editable-display mt-5 text-balance text-5xl font-normal leading-[.98] tracking-[-0.04em] sm:text-7xl">{post.title}</h1>
+          </div>
+        </div>
+        <div className="mx-auto grid max-w-5xl gap-10 px-6 py-12 lg:grid-cols-[1fr_auto] lg:py-16">
+          <div>
+            {leadText(post) ? <p className="max-w-3xl text-xl leading-9 text-[var(--tk-muted)]">{leadText(post)}</p> : null}
+            <BodyContent post={post} />
+          </div>
+          {website ? <Link href={website} target="_blank" rel="noreferrer" className="inline-flex h-fit items-center gap-2 rounded-full bg-[var(--tk-accent)] px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--tk-on-accent)] transition hover:bg-[#222831]">Open resource <ExternalLink className="h-4 w-4" /></Link> : null}
+        </div>
       </article>
       <RelatedStrip task="sbm" related={related} />
     </>
@@ -391,23 +406,23 @@ function ProfileDetail({ post, related }: { post: SitePost; related: SitePost[] 
   const email = getField(post, ['email'])
   return (
     <>
-      <section className="mx-auto max-w-[var(--editable-container)] px-6 py-14 sm:py-20 lg:px-8">
+      <section className="mx-auto max-w-[var(--editable-container)] px-6 py-12 sm:py-16 lg:px-10">
         <BackLink task="profile" />
-        <div className="mt-8 grid gap-10 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-8 text-center shadow-[0_22px_60px_rgba(15,23,42,0.08)]">
-              <div className="mx-auto flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border border-[var(--tk-line)] bg-[var(--tk-raised)]">
+        <div className="mt-8 grid overflow-hidden border border-[var(--tk-line)] bg-[var(--tk-surface)] lg:grid-cols-[minmax(340px,.8fr)_1.2fr]">
+          <aside className="min-h-[520px] bg-[var(--tk-raised)] lg:min-h-[720px]">
+            <div className="flex h-full items-center justify-center overflow-hidden">
+              <div className="flex h-full w-full items-center justify-center">
                 {images[0] ? <img src={images[0]} alt="" className="h-full w-full object-cover" /> : <UserRound className="h-14 w-14 text-[var(--tk-muted)]" />}
               </div>
-              <h1 className="editable-display mt-6 text-2xl font-semibold tracking-[-0.02em]">{post.title}</h1>
-              {role ? <p className="mt-2 text-xs font-medium uppercase tracking-[0.16em] text-[var(--tk-accent)]">{role}</p> : null}
-              <DetailMeta post={post} center />
-              <ContactAction website={website} email={email} bare />
             </div>
           </aside>
-          <article className="min-w-0">
+          <article className="flex min-w-0 flex-col justify-center p-8 sm:p-12 lg:p-16">
             <Kicker task="profile">Profile</Kicker>
+            <h1 className="editable-display mt-6 text-5xl font-normal leading-[.98] tracking-[-0.04em] sm:text-7xl">{post.title}</h1>
+            {role ? <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--tk-accent)]">{role}</p> : null}
+            <DetailMeta post={post} />
             <BodyContent post={post} />
+            <ContactAction website={website} email={email} bare />
             <ImageStrip images={images.slice(1)} label="Gallery" />
           </article>
         </div>
@@ -494,7 +509,7 @@ function BadgeLine({ label, value }: { label: string; value: string }) {
   )
 }
 
-function RelatedPanel({ task, post, related }: { task: TaskKey; post: SitePost; related: SitePost[] }) {
+function RelatedPanel({ task, post: _post, related }: { task: TaskKey; post: SitePost; related: SitePost[] }) {
   const taskConfig = getTaskConfig(task)
   return (
     <div className="space-y-6">

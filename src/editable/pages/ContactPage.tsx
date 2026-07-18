@@ -1,76 +1,42 @@
 'use client'
 
-import { Building2, FileText, Image as ImageIcon, Mail, MapPin, Phone, Sparkles, Bookmark } from 'lucide-react'
+import { Bookmark, Mail, MessageCircle, Sparkles } from 'lucide-react'
 import { pagesContent } from '@/editable/content/pages.content'
-import { getFactoryState } from '@/design/factory/get-factory-state'
-import { getProductKind } from '@/design/factory/get-product-kind'
 import { EditableContactLeadForm } from '@/editable/components/EditableContactLeadForm'
 import { EditableSiteShell } from '@/editable/shell/EditableSiteShell'
 
-const tone = {
-  shell: 'bg-[var(--slot4-page-bg)] text-[var(--slot4-page-text)]',
-  panel: 'border border-[var(--editable-border)] bg-[var(--slot4-surface-bg)]',
-  soft: 'border border-[var(--editable-border)] bg-[var(--slot4-panel-bg)]',
-  muted: 'text-[var(--slot4-muted-text)]',
-  action: 'bg-[var(--slot4-accent-fill)] text-[var(--slot4-on-accent)] hover:opacity-90',
-}
-
-function getLanes(kind: ReturnType<typeof getProductKind>) {
-  if (kind === 'directory') {
-    return [
-      { icon: Building2, title: 'Business onboarding', body: 'Add listings, verify operational details, and bring your business surface live quickly.' },
-      { icon: Phone, title: 'Partnership support', body: 'Talk through bulk publishing, local growth, and operational setup questions.' },
-      { icon: MapPin, title: 'Coverage requests', body: 'Need a new geography or category lane? We can shape the directory around it.' },
-    ]
-  }
-  if (kind === 'editorial') {
-    return [
-      { icon: FileText, title: 'Editorial submissions', body: 'Pitch essays, columns, and long-form ideas that fit the publication.' },
-      { icon: Mail, title: 'Newsletter partnerships', body: 'Coordinate sponsorships, collaborations, and issue-level campaigns.' },
-      { icon: Sparkles, title: 'Contributor support', body: 'Get help with voice, formatting, and publication workflow questions.' },
-    ]
-  }
-  if (kind === 'visual') {
-    return [
-      { icon: ImageIcon, title: 'Creator collaborations', body: 'Discuss gallery launches, creator features, and visual campaigns.' },
-      { icon: Sparkles, title: 'Licensing and use', body: 'Reach out about usage rights, commercial requests, and visual partnerships.' },
-      { icon: Mail, title: 'Media kits', body: 'Request creator decks, editorial support, or visual feature placement.' },
-    ]
-  }
-  return [
-    { icon: Bookmark, title: 'Collection submissions', body: 'Suggest resources, boards, and links that deserve a place in the library.' },
-    { icon: Mail, title: 'Resource partnerships', body: 'Coordinate curation projects, reference pages, and link programs.' },
-    { icon: Sparkles, title: 'Curator support', body: 'Need help organizing shelves, collections, or profile-connected boards?' },
-  ]
-}
+const lanes = [
+  { icon: Bookmark, title: 'Collection suggestions', body: 'Share a resource, reference, or destination you believe belongs in the journal.' },
+  { icon: Sparkles, title: 'Profile and publishing', body: 'Ask about profiles, submissions, corrections, or the publishing workflow.' },
+  { icon: MessageCircle, title: 'General enquiries', body: 'For partnerships and everything else, send a note and include the useful context.' },
+]
 
 export default function ContactPage() {
-  const { recipe } = getFactoryState()
-  const productKind = getProductKind(recipe)
-  const lanes = getLanes(productKind)
-
   return (
-    <EditableSiteShell className={tone.shell}>
-      <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <section className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--slot4-accent)]">{pagesContent.contact.eyebrow}</p>
-            <h1 className="editable-display mt-4 text-5xl font-semibold tracking-[-0.02em]">{pagesContent.contact.title}</h1>
-            <p className={`mt-5 max-w-2xl text-sm leading-8 ${tone.muted}`}>{pagesContent.contact.description}</p>
-            <div className="mt-8 space-y-4">
-              {lanes.map((lane) => (
-                <div key={lane.title} className={`rounded-sm p-5 ${tone.soft}`}>
-                  <lane.icon className="h-5 w-5 text-[var(--slot4-accent)]" />
-                  <h2 className="editable-display mt-3 text-xl font-semibold">{lane.title}</h2>
-                  <p className={`mt-2 text-sm leading-7 ${tone.muted}`}>{lane.body}</p>
-                </div>
-              ))}
+    <EditableSiteShell>
+      <main className="bg-[var(--slot4-page-bg)] text-[var(--slot4-page-text)]">
+        <section className="mx-auto max-w-[var(--editable-container)] px-5 py-14 sm:px-8 sm:py-20 lg:px-10">
+          <div className="grid border border-[var(--editable-border)] lg:grid-cols-[.85fr_1.15fr]">
+            <aside className="relative overflow-hidden bg-[#222831] p-7 text-white sm:p-12 lg:p-14">
+              <div className="absolute -bottom-44 -left-44 h-96 w-96 rounded-full border border-[var(--slot4-accent)]/30" />
+              <p className="relative text-[9px] font-semibold uppercase tracking-[0.32em] text-[var(--slot4-accent)]">{pagesContent.contact.eyebrow}</p>
+              <h1 className="editable-display relative mt-6 text-5xl font-normal leading-[.98] sm:text-6xl">Start a thoughtful conversation.</h1>
+              <p className="relative mt-6 max-w-lg text-sm leading-8 text-white/55">{pagesContent.contact.description}</p>
+              <div className="relative mt-12 divide-y divide-white/10 border-y border-white/10">
+                {lanes.map((lane, index) => (
+                  <div key={lane.title} className="grid grid-cols-[auto_1fr] gap-4 py-6">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-[var(--slot4-accent)]"><lane.icon className="h-4 w-4" /></span>
+                    <div><p className="text-[9px] uppercase tracking-[0.24em] text-white/35">Enquiry 0{index + 1}</p><h2 className="editable-display mt-1 text-xl">{lane.title}</h2><p className="mt-2 text-xs leading-6 text-white/45">{lane.body}</p></div>
+                  </div>
+                ))}
+              </div>
+            </aside>
+            <div className="bg-[var(--slot4-surface-bg)] p-6 sm:p-10 lg:p-14">
+              <Mail className="h-6 w-6 text-[var(--slot4-accent)]" />
+              <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.3em] text-[var(--slot4-muted-text)]">A note to the journal</p>
+              <h2 className="editable-display mt-3 text-4xl">{pagesContent.contact.formTitle}</h2>
+              <EditableContactLeadForm />
             </div>
-          </div>
-
-          <div className={`rounded-sm p-7 ${tone.panel}`}>
-            <h2 className="editable-display text-2xl font-semibold">{pagesContent.contact.formTitle}</h2>
-            <EditableContactLeadForm />
           </div>
         </section>
       </main>

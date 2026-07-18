@@ -3,16 +3,16 @@ import { slot4BrandConfig } from '@/editable/theme/brand.config'
 export const pagesContent = {
   home: {
     metadata: {
-      title: 'Stories, visuals, and discoverable content',
-      description: 'Explore articles, images, listings, and curated posts through a cleaner reading-first experience.',
-      openGraphTitle: 'Stories, visuals, and discoverable content',
-      openGraphDescription: 'Discover articles, visual posts, and connected content through a calmer reading-first experience.',
-      keywords: ['story platform', 'article site', 'visual content', 'content discovery'],
+      title: 'Business perspectives, profiles, and useful resources',
+      description: 'Discover thoughtful business profiles, curated references, and ideas worth returning to.',
+      openGraphTitle: 'Business perspectives and useful resources',
+      openGraphDescription: 'A considered collection of independent profiles, resources, and fresh perspectives.',
+      keywords: ['business perspectives', 'professional profiles', 'curated resources', 'business discovery'],
     },
     hero: {
-      badge: 'Latest stories and visuals',
-      title: ['A thoughtful home for', 'stories, visuals, and discovery.'],
-      description: 'Explore fresh articles, image-led posts, and discoverable content across the platform through a calmer and clearer browsing experience.',
+      badge: 'The independent business edit',
+      title: ['A thoughtful home for', 'ideas, people, and progress.'],
+      description: 'Explore useful references and distinctive profiles through a calmer, more considered browsing experience.',
       primaryCta: { label: 'Read latest stories', href: '/article' },
       secondaryCta: { label: 'Explore visuals', href: '/image' },
       searchPlaceholder: 'Search stories, visuals, listings, and more',

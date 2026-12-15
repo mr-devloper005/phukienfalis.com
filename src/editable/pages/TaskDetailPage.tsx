@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { ArrowLeft, ArrowUpRight, Building2, Camera, CheckCircle2, Download, ExternalLink, FileText, Globe2, Mail, MapPin, Phone, Star, Tag, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Building2, Camera, CheckCircle2, Download, ExternalLink, FileText, Globe2, Mail, MapPin, Phone, Tag, UserRound } from 'lucide-react'
 import { buildPostMetadata, buildTaskMetadata } from '@/lib/seo'
 import { fetchArticleComments, fetchTaskPostBySlug, fetchTaskPosts } from '@/lib/task-data'
 import { getTaskConfig, SITE_CONFIG, type TaskKey } from '@/lib/site-config'
@@ -149,28 +149,13 @@ const ratingOf = (post: SitePost) => {
   if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
   return null
 }
-const reviewsOf = (post: SitePost) => {
-  const real = Number(getContent(post).reviewCount ?? getContent(post).reviews)
-  if (real > 0) return Math.floor(real)
-  return null
-}
-
 function DetailMeta({ post, category, center = false }: { post: SitePost; category?: string; center?: boolean }) {
   const rating = ratingOf(post)
   if (!rating) return category ? <p className={`mt-4 text-sm text-[var(--tk-muted)] ${center ? 'text-center' : ''}`}>{category}</p> : null
-  const filled = Math.round(rating)
   return (
     <div className={`mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 ${center ? 'justify-center' : ''}`}>
-      <span className="inline-flex items-center gap-[3px]">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Star key={i} className={`h-[18px] w-[18px] ${i < filled ? 'fill-[var(--tk-accent)] text-[var(--tk-accent)]' : 'fill-[var(--tk-line)] text-[var(--tk-line)]'}`} />
-        ))}
-      </span>
-      <span className="text-sm font-semibold text-[var(--tk-text)]">{rating.toFixed(1)}</span>
-      {reviewsOf(post) ? <span className="text-sm text-[var(--tk-muted)]">{reviewsOf(post)} reviews</span> : null}
       {category ? (
         <>
-          <span className="h-1 w-1 rounded-full bg-[var(--tk-muted)] opacity-50" />
           <span className="text-sm text-[var(--tk-muted)]">{category}</span>
         </>
       ) : null}

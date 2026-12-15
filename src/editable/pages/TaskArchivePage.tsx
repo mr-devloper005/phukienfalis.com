@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowUpRight, BriefcaseBusiness, ChevronDown, Download, FileText, Globe, MapPin, Phone, Search, Star, UserRound } from 'lucide-react'
+import { ArrowUpRight, BriefcaseBusiness, ChevronDown, Download, FileText, Globe, MapPin, Phone, Search, UserRound } from 'lucide-react'
 import { buildTaskMetadata } from '@/lib/seo'
 import { CATEGORY_OPTIONS, normalizeCategory } from '@/lib/categories'
 import { fetchPaginatedTaskPosts, buildPostUrl } from '@/lib/task-data'
@@ -206,27 +206,10 @@ const ratingOf = (post: SitePost) => {
   if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
   return null
 }
-const reviewsOf = (post: SitePost) => {
-  const real = Number(getContent(post).reviewCount ?? getContent(post).reviews)
-  if (real > 0) return Math.floor(real)
-  return null
-}
-
 function RatingLine({ post, center = false }: { post: SitePost; center?: boolean }) {
   const rating = ratingOf(post)
   if (!rating) return null
-  const filled = Math.round(rating)
-  return (
-    <div className={`mt-2.5 flex items-center gap-2 ${center ? 'justify-center' : ''}`}>
-      <span className="inline-flex items-center gap-[3px]">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Star key={i} className={`h-4 w-4 ${i < filled ? 'fill-[var(--tk-accent)] text-[var(--tk-accent)]' : 'fill-[var(--tk-line)] text-[var(--tk-line)]'}`} />
-        ))}
-      </span>
-      <span className="text-sm font-semibold text-[var(--tk-text)]">{rating.toFixed(1)}</span>
-      {reviewsOf(post) ? <span className="text-sm text-[var(--tk-muted)]">({reviewsOf(post)})</span> : null}
-    </div>
-  )
+  return null
 }
 
 function ArticleArchiveCard({ post, href, index }: { post: SitePost; href: string; index: number }) {
